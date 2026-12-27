@@ -1,0 +1,34 @@
+name: message-hub
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:28762:28762"]
+    environment:
+      DATABASE_URL: postgresql://hub:${POSTGRES_PASSWORD:?required}@db/hub
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - uploads:/data
+      - ./releases:/releases:ro
+    logging: &logging
+      driver: local
+      options: {max-size: "4m", max-file: "2"}
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: hub
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U hub -d hub"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    logging: *logging
+volumes:
+  uploads:
+  postgres:

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+private/
+.venv/
+.pytest_cache/
+state/
+releases/
+*.jks
+*.keystore
+*.db
+*.local
+*.log
+client/android/key.properties
